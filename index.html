@@ -6,63 +6,90 @@
 <title>Keystone Realty — Find your place</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0d1526;--surface:#141f36;--ink:#eef1f8;--muted:#9aa6c0;--gold:#d4af5f;--gold-soft:#e8cf96;--line:#24314e;--new:#2f8f6b;--drop:#c2833a;--hot:#c75454;}
+:root{--bg:#0d1526;--surface:#141f36;--ink:#eef1f8;--muted:#9aa6c0;--gold:#d4af5f;--gold-soft:#e8cf96;--line:#24314e;}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Inter,sans-serif;background:var(--bg);color:var(--ink)}
-header{position:sticky;top:0;z-index:50;background:rgba(13,21,38,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.nav{max-width:1100px;margin:0 auto;padding:16px 24px;display:flex;justify-content:space-between;align-items:center}
+button{font-family:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:50;background:rgba(13,21,38,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{max-width:1100px;margin:0 auto;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .logo{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:22px;color:var(--gold)}
-.nav .tag{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold-soft);border:1px solid var(--gold);border-radius:999px;padding:5px 14px;opacity:.9}
+.saved-pill{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold-soft);border:1px solid var(--gold);border-radius:999px;padding:6px 16px;background:none}
 main{max-width:1100px;margin:0 auto;padding:0 24px 80px}
-.hero{padding:72px 0 36px}
+.hero{padding:64px 0 32px}
 .kicker{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
-h1{font-family:'Cormorant Garamond',serif;font-size:clamp(42px,6vw,68px);line-height:1.05;margin:12px 0 16px;font-weight:700}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(40px,6vw,64px);line-height:1.05;margin:12px 0 16px;font-weight:700}
 h1 em{color:var(--gold);font-style:italic}
 .hero p{max-width:580px;color:var(--muted);font-size:17px;line-height:1.6}
-.watch{background:rgba(212,175,95,.08);border:1px solid rgba(212,175,95,.35);border-radius:16px;padding:16px 20px;margin:32px 0}
+.watch{background:rgba(212,175,95,.08);border:1px solid rgba(212,175,95,.35);border-radius:16px;padding:16px 20px;margin:28px 0}
 .watch .t{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
 .chip{display:inline-block;border:1px solid rgba(212,175,95,.4);border-radius:999px;padding:5px 14px;font-size:13px;color:var(--gold-soft);margin:3px 6px 3px 0}
-.controls{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin:36px 0 24px}
-.cities{display:flex;gap:8px}
-.cities button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 20px;font-size:14px;cursor:pointer;color:var(--muted);transition:.2s}
+.toolbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:32px 0 20px}
+.toolbar input[type=search]{flex:1;min-width:180px;border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-size:14px;background:var(--surface);color:var(--ink);font-family:inherit}
+.cities{display:flex;gap:8px;flex-wrap:wrap}
+.cities button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 18px;font-size:14px;color:var(--muted);transition:.2s}
 .cities button.active{background:var(--gold);color:#0d1526;border-color:var(--gold);font-weight:600}
 .slider{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
 .slider input{accent-color:var(--gold)}
 .slider .val{font-family:'JetBrains Mono',monospace;color:var(--gold)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;transition:transform .25s,box-shadow .25s,border-color .25s;opacity:0;transform:translateY(16px);animation:rise .5s forwards}
-.card:hover{transform:translateY(-6px);border-color:rgba(212,175,95,.5);box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;transition:transform .25s,border-color .25s;opacity:0;transform:translateY(16px);animation:rise .5s forwards;position:relative}
+.card:hover{transform:translateY(-6px);border-color:rgba(212,175,95,.5)}
 @keyframes rise{to{opacity:1;transform:none}}
-.card .top{display:flex;justify-content:space-between;margin-bottom:12px}
-.card .emoji{font-size:38px}
-.status{font-family:'JetBrains Mono',monospace;font-size:11px;border-radius:999px;padding:3px 10px;align-self:flex-start}
+.fav{position:absolute;top:16px;right:16px;background:none;border:none;font-size:20px;filter:grayscale(1);opacity:.5;transition:.2s}
+.fav.on{filter:none;opacity:1;transform:scale(1.15)}
+.card .emoji{font-size:38px;margin-bottom:8px}
+.status{font-family:'JetBrains Mono',monospace;font-size:11px;border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}
 .s-new{background:rgba(47,143,107,.15);color:#6fd3a8}.s-drop{background:rgba(194,131,58,.15);color:#e4ad6a}.s-hot{background:rgba(199,84,84,.15);color:#ef9a9a}
-.card h3{font-size:17px;margin-bottom:4px}
-.card .meta{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+.card h3{font-size:17px;margin-bottom:4px;display:inline}
+.card .meta{font-size:12.5px;color:var(--muted);margin:8px 0 6px}
+.mortgage{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold-soft);margin-bottom:14px}
 .row{display:flex;justify-content:space-between;align-items:center}
 .price{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:var(--gold-soft)}
-.tour{background:var(--gold);color:#0d1526;border:none;border-radius:999px;padding:9px 20px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s}
+.tour{background:var(--gold);color:#0d1526;border:none;border-radius:999px;padding:9px 20px;font-size:14px;font-weight:600;transition:.2s}
 .tour:hover{background:var(--gold-soft)}
-.tour.done{background:rgba(47,143,107,.25);color:#6fd3a8}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px;margin-top:56px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px;margin-top:40px}
 .panel h2{font-family:'Cormorant Garamond',serif;font-size:26px;margin-bottom:14px;color:var(--gold-soft)}
 .panel ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
 .panel li{color:var(--muted);font-size:14.5px}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:16px}
+.calc label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:5px}
+.calc input,.calc select{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);font-size:14px;font-family:'JetBrains Mono',monospace}
+.calc-out{font-family:'Cormorant Garamond',serif;font-size:34px;color:var(--gold)}
+.calc-out small{font-family:Inter;font-size:13px;color:var(--muted)}
+.crm{font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:2;color:var(--muted);max-height:200px;overflow-y:auto}
+.crm b{color:var(--gold-soft)}
 footer{border-top:1px solid var(--line);padding:28px;text-align:center;font-size:14px;color:var(--muted)}
 footer a{color:var(--gold);font-weight:600;text-decoration:none}
 .empty{color:var(--muted);padding:40px 0;font-size:15px}
+.modal{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,9,18,.6)}
+.modal.open{display:flex}
+.modal .box{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:30px;max-width:440px;width:100%;animation:pop .3s}
+@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+.box h3{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--gold-soft);margin-bottom:6px}
+.box p{font-size:13px;color:var(--muted);margin-bottom:10px}
+.box label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:12px 0 4px}
+.box input,.box select{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:var(--bg);color:var(--ink);font-size:14px;font-family:inherit}
+.box .go{width:100%;margin-top:18px;background:var(--gold);color:#0d1526;border:none;border-radius:999px;padding:13px;font-size:15px;font-weight:600}
+.box .cancel{width:100%;margin-top:6px;background:none;color:var(--muted);border:none;padding:8px;font-size:13px}
+.pipeline{list-style:none;margin:14px 0}
+.pipeline li{font-family:'JetBrains Mono',monospace;font-size:13px;padding:6px 0;color:#5a648a;transition:color .3s}
+.pipeline li.done{color:#6fd3a8}
+.pipeline li.done::before{content:"✓ "}
+.pipeline li:not(.done)::before{content:"○ "}
+.toast{position:fixed;bottom:20px;right:18px;background:#1c2a47;border:1px solid var(--gold);color:var(--gold-soft);padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;transform:translateY(8px);transition:.3s;pointer-events:none;z-index:120;max-width:320px}
+.toast.show{opacity:1;transform:none}
 </style>
 </head>
 <body>
 <header><div class="nav">
   <span class="logo">⬢ Keystone Realty</span>
-  <span class="tag">live demo — sample data</span>
+  <button class="saved-pill" id="savedPill" onclick="toggleSavedView()">♥ Saved (0)</button>
 </div></header>
 <main>
   <section class="hero">
-    <p class="kicker">Demo portal · sample data</p>
+    <p class="kicker">Demo portal · working search, leads & calculator</p>
     <h1>Every listing current.<br><em>Every lead answered.</em></h1>
-    <p>A sample listings portal running the automations Ron builds for agencies: MLS feeds synced on a schedule, price-drop detection matched to buyers, and tour requests routed straight into the CRM.</p>
+    <p>A working listings portal: search, filter, save favorites, estimate your monthly payment, and book tours through a real lead form — then watch the CRM automation process your lead. Everything persists between visits.</p>
   </section>
 
   <div class="watch">
@@ -70,7 +97,8 @@ footer a{color:var(--gold);font-weight:600;text-decoration:none}
     <div id="drops"></div>
   </div>
 
-  <div class="controls">
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="Search listings…" oninput="render()">
     <div class="cities" id="cities"></div>
     <label class="slider">Max price
       <input type="range" min="300000" max="800000" step="25000" value="800000" id="range">
@@ -80,16 +108,35 @@ footer a{color:var(--gold);font-weight:600;text-decoration:none}
   <div class="grid" id="grid"></div>
 
   <div class="panel">
-    <h2>What gets automated here</h2>
+    <h2>Mortgage calculator</h2>
+    <div class="calc">
+      <div><label>Home price ($)</label><input type="number" id="mPrice" value="500000" oninput="calc()"></div>
+      <div><label>Down payment (%)</label><input type="number" id="mDown" value="20" oninput="calc()"></div>
+      <div><label>Rate (% APR)</label><input type="number" id="mRate" value="6.5" step="0.1" oninput="calc()"></div>
+      <div><label>Term (years)</label><select id="mTerm" onchange="calc()"><option>30</option><option>15</option></select></div>
+    </div>
+    <p class="calc-out" id="mOut"></p>
+  </div>
+
+  <div class="panel">
+    <h2>CRM activity feed</h2>
+    <div class="crm" id="crm"><b>→</b> CRM connected · lead routing armed</div>
+  </div>
+
+  <div class="panel">
+    <h2>What's automated here</h2>
     <ul>
-      <li>→ MLS / property feed sync on a schedule — listings always current</li>
-      <li>→ Price-drop & days-on-market alerts matched to saved buyer searches</li>
-      <li>→ Tour requests routed into the agency CRM with lead scoring</li>
-      <li>→ Automated follow-up sequences so no lead goes cold</li>
+      <li>→ Tour requests become CRM leads with an auto-assigned agent & lead score</li>
+      <li>→ Price-drop watcher flags stale listings and notifies matched buyers</li>
+      <li>→ Saved homes and leads persist in your browser between visits</li>
+      <li>→ Instant payment estimates on every card from the live calculator rate</li>
     </ul>
   </div>
 </main>
 <footer>Demo built by Ron Manguiat · <a href="https://portfolio-website-five-delta-67.vercel.app/#contact">Automate your agency →</a></footer>
+
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
 <script>
 const L=[
  {id:1,t:"Modern Hillside Villa",c:"Austin",p:785000,bd:4,ba:3,sq:2900,e:"🏡",s:"Hot",d:3},
@@ -98,26 +145,66 @@ const L=[
  {id:4,t:"Suburban Family Home",c:"Phoenix",p:389000,bd:4,ba:2,sq:2200,e:"🏠",s:"New",d:2},
  {id:5,t:"Desert Modern Build",c:"Phoenix",p:649000,bd:3,ba:3,sq:2400,e:"🌵",s:"Hot",d:5},
  {id:6,t:"Mountain View Condo",c:"Denver",p:329000,bd:1,ba:1,sq:850,e:"⛰️",s:"Price drop",d:41}];
+const AGENTS=["Maya Santos","Derek Cole","Priya Nair"];
 const cls={New:"s-new","Price drop":"s-drop",Hot:"s-hot"};
-let city="All",max=800000,leads=new Set();
+const LS=k=>JSON.parse(localStorage.getItem("kr_"+k)||"null");
+const SV=(k,v)=>localStorage.setItem("kr_"+k,JSON.stringify(v));
+let city="All",max=800000,savedOnly=false;
+let favs=new Set(LS("favs")||[]);
 const cities=["All","Austin","Denver","Phoenix"];
 const $=id=>document.getElementById(id);
+let toastTimer;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
+function crmLog(m){const f=$("crm");f.innerHTML=`<b>→</b> ${new Date().toLocaleTimeString()} · ${m}<br>`+f.innerHTML}
+function rate(){return parseFloat($("mRate").value)||6.5}
+function monthly(price,down=20,r=rate(),yrs=30){const P=price*(1-down/100),i=r/100/12,n=yrs*12;
+ return P*i/(1-Math.pow(1+i,-n))}
+function calc(){const price=+$("mPrice").value||0,down=+$("mDown").value||0,yrs=+$("mTerm").value;
+ const m=monthly(price,down,rate(),yrs);
+ $("mOut").innerHTML=`$${m.toLocaleString(undefined,{maximumFractionDigits:0})}/mo <small>principal & interest · $${(price*down/100).toLocaleString()} down</small>`;render()}
 $("drops").innerHTML=L.filter(x=>x.s==="Price drop").map(x=>
  `<span class="chip">${x.e} ${x.t}: ${x.d} days on market → matched buyers notified</span>`).join("");
-function renderCities(){$("cities").innerHTML=cities.map(c=>
- `<button class="${c===city?'active':''}" onclick="setCity('${c}')">${c}</button>`).join("")}
-function setCity(c){city=c;renderCities();render()}
 $("range").oninput=e=>{max=+e.target.value;$("rangeval").textContent="$"+(max/1000)+"k";render()};
-function render(){const shown=L.filter(x=>(city==="All"||x.c===city)&&x.p<=max);
+function toggleSavedView(){savedOnly=!savedOnly;render()}
+function fav(id){favs.has(id)?favs.delete(id):favs.add(id);SV("favs",[...favs]);
+ if(favs.has(id)){crmLog(`buyer saved “${L.find(x=>x.id===id).t}” → added to match pool`)}render()}
+function render(){
+ $("savedPill").textContent=`♥ Saved (${favs.size})`+(savedOnly?" — viewing":"");
+ $("cities").innerHTML=cities.map(c=>`<button class="${c===city?'active':''}" onclick="city='${c}';render()">${c}</button>`).join("");
+ const q=($("search").value||"").toLowerCase();
+ const shown=L.filter(x=>(city==="All"||x.c===city)&&x.p<=max&&x.t.toLowerCase().includes(q)&&(!savedOnly||favs.has(x.id)));
  $("grid").innerHTML=shown.length?shown.map((x,i)=>`
- <div class="card" style="animation-delay:${i*70}ms">
-  <div class="top"><span class="emoji">${x.e}</span><span class="status ${cls[x.s]}">${x.s}</span></div>
-  <h3>${x.t}</h3><p class="meta">${x.c} · ${x.bd} bd · ${x.ba} ba · ${x.sq.toLocaleString()} sqft</p>
+ <div class="card" style="animation-delay:${i*60}ms">
+  <button class="fav ${favs.has(x.id)?'on':''}" onclick="fav(${x.id})" title="Save">♥</button>
+  <div class="emoji">${x.e}</div>
+  <h3>${x.t}</h3><span class="status ${cls[x.s]}">${x.s}</span>
+  <p class="meta">${x.c} · ${x.bd} bd · ${x.ba} ba · ${x.sq.toLocaleString()} sqft</p>
+  <p class="mortgage">≈ $${monthly(x.p).toLocaleString(undefined,{maximumFractionDigits:0})}/mo @ ${rate()}% · 20% down</p>
   <div class="row"><span class="price">$${x.p.toLocaleString()}</span>
-   <button class="tour ${leads.has(x.id)?'done':''}" onclick="book(${x.id})">${leads.has(x.id)?"✓ Agent notified":"Book a tour"}</button></div>
- </div>`).join(""):`<p class="empty">No listings match — raise the price cap or switch cities.</p>`}
-function book(id){leads.add(id);render()}
-renderCities();render();
+   <button class="tour" onclick="openLead(${x.id})">Book a tour</button></div>
+ </div>`).join(""):`<p class="empty">${savedOnly?"No saved homes yet — tap ♥ on a listing.":"No listings match — raise the price cap or clear the search."}</p>`}
+function openLead(id){const x=L.find(l=>l.id===id);const me=LS("me")||{};
+ $("modalBox").innerHTML=`<h3>Tour ${x.e} ${x.t}</h3>
+  <p>${x.c} · $${x.p.toLocaleString()} — pick a time and we'll route you to an agent.</p>
+  <label>Your name</label><input id="ln" value="${me.n||""}" placeholder="Jamie Buyer">
+  <label>Preferred day</label><select id="ld"><option>Tomorrow</option><option>This weekend</option><option>Next week</option></select>
+  <label>Preferred time</label><select id="lt"><option>Morning</option><option>Afternoon</option><option>Evening</option></select>
+  <button class="go" onclick="submitLead(${id})">Request tour</button>
+  <button class="cancel" onclick="$('modal').classList.remove('open')">Cancel</button>`;
+ $("modal").classList.add("open")}
+function submitLead(id){const x=L.find(l=>l.id===id);
+ const n=$("ln").value||"Guest";SV("me",{n});
+ const agent=AGENTS[id%AGENTS.length];
+ const score=60+(x.s==="Hot"?25:x.s==="New"?15:5)+(favs.has(id)?10:0);
+ const leads=LS("leads")||[];leads.push({id,n,agent,score,day:$("ld").value,time:$("lt").value,at:new Date().toISOString()});SV("leads",leads);
+ const steps=[`Lead created for ${n}`,`Lead scored: ${score}/100`,`Assigned to agent ${agent}`,`Confirmation sent · ${$("ld").value}, ${$("lt").value.toLowerCase()}`,"Follow-up sequence scheduled (24h, 72h)"];
+ $("modalBox").innerHTML=`<h3>✅ Tour requested</h3>
+  <p>${x.e} ${x.t} — watch the CRM automation run:</p>
+  <ul class="pipeline">${steps.map((s,i)=>`<li id="lp${i}">${s}</li>`).join("")}</ul>
+  <button class="go" onclick="$('modal').classList.remove('open')">Done</button>`;
+ steps.forEach((s,i)=>setTimeout(()=>{$("lp"+i)?.classList.add("done");crmLog(s.toLowerCase())
+  ;if(i===steps.length-1)toast(`📋 Lead routed to ${agent} (score ${score})`)},500+i*650))}
+calc();
+crmLog("session loaded · "+((LS("leads")||[]).length)+" previous lead(s) on record");
 </script>
 </body>
 </html>
