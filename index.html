@@ -15,7 +15,14 @@ header{position:sticky;top:0;z-index:50;background:rgba(13,21,38,.92);backdrop-f
 .logo{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:22px;color:var(--gold)}
 .saved-pill{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold-soft);border:1px solid var(--gold);border-radius:999px;padding:6px 16px;background:none}
 main{max-width:1100px;margin:0 auto;padding:0 24px 80px}
-.hero{padding:64px 0 32px}
+.hero{padding:64px 0 32px;position:relative}
+#bg3d{position:absolute;right:-50px;top:0;width:min(440px,46vw);height:360px;pointer-events:none;opacity:.95}
+@media(max-width:760px){#bg3d{opacity:.2;right:-100px}}
+.simtag{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold-soft);background:rgba(212,175,95,.12);border:1px solid rgba(212,175,95,.3);border-radius:999px;padding:6px 16px}
+.simtag .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.card.flash{animation:flash 1.2s}
+@keyframes flash{0%,100%{border-color:var(--line)}30%{border-color:var(--gold)}}
 .kicker{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
 h1{font-family:'Cormorant Garamond',serif;font-size:clamp(40px,6vw,64px);line-height:1.05;margin:12px 0 16px;font-weight:700}
 h1 em{color:var(--gold);font-style:italic}
@@ -90,6 +97,8 @@ footer a{color:var(--gold);font-weight:600;text-decoration:none}
     <p class="kicker">Demo portal · working search, leads & calculator</p>
     <h1>Every listing current.<br><em>Every lead answered.</em></h1>
     <p>A working listings portal: search, filter, save favorites, estimate your monthly payment, and book tours through a real lead form — then watch the CRM automation process your lead. Everything persists between visits.</p>
+    <span class="simtag"><span class="dot"></span> LIVE MARKET: listings reprice & new homes hit the feed automatically</span>
+    <canvas id="bg3d"></canvas>
   </section>
 
   <div class="watch">
@@ -205,6 +214,57 @@ function submitLead(id){const x=L.find(l=>l.id===id);
   ;if(i===steps.length-1)toast(`📋 Lead routed to ${agent} (score ${score})`)},500+i*650))}
 calc();
 crmLog("session loaded · "+((LS("leads")||[]).length)+" previous lead(s) on record");
+
+/* ---- LIVE MARKET SIMULATION ---- */
+const NEW_HOMES=[
+ {t:"Craftsman Bungalow",c:"Austin",p:468000,bd:3,ba:2,sq:1650,e:"🏘️"},
+ {t:"Riverside Townhome",c:"Denver",p:545000,bd:3,ba:3,sq:1900,e:"🌉"},
+ {t:"Adobe Courtyard Home",c:"Phoenix",p:579000,bd:4,ba:3,sq:2300,e:"🏜️"},
+ {t:"Garden District Duplex",c:"Austin",p:605000,bd:4,ba:3,sq:2500,e:"🌿"}];
+let nextId=100;
+setInterval(()=>{
+ const roll=Math.random();
+ if(roll<0.45){ // price drop on a random listing
+  const x=L[Math.floor(Math.random()*L.length)];
+  const cut=Math.round(x.p*0.02/1000)*1000;x.p-=cut;x.s="Price drop";
+  crmLog(`💰 MARKET: ${x.t} cut $${cut.toLocaleString()} → ${[...favs].includes(x.id)?"YOUR saved home — alert sent!":"matched buyers notified"}`);
+ }else if(roll<0.75&&NEW_HOMES.length){ // new listing hits the feed
+  const nh=NEW_HOMES.shift();
+  L.unshift({id:nextId++,s:"New",d:0,...nh});
+  crmLog(`🆕 MLS SYNC: new listing ingested — ${nh.e} ${nh.t}, ${nh.c}, $${nh.p.toLocaleString()}`);
+ }else{ // days-on-market watcher
+  const stale=L.filter(x=>x.d>30);if(stale.length){const x=stale[0];x.d++;
+   crmLog(`⏱ WATCHER: ${x.t} now ${x.d} days on market → seller nudge queued`)}}
+ render();
+ const fresh=document.querySelector(".card");if(fresh)fresh.classList.add("flash");
+},9000);
+
+/* ---- 3D gold wireframe city (Three.js) ---- */
+(function(){const s=document.createElement("script");
+ s.src="https://unpkg.com/three@0.160.0/build/three.min.js";
+ s.onload=()=>{const cv=document.getElementById("bg3d");if(!cv)return;
+  const W=cv.offsetWidth,H=cv.offsetHeight;
+  const ren=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
+  ren.setSize(W,H);ren.setPixelRatio(Math.min(devicePixelRatio,2));
+  const sc=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(50,W/H,.1,100);
+  cam.position.set(0,5,9);cam.lookAt(0,0,0);
+  const city=new THREE.Group();
+  for(let gx=-3;gx<=3;gx++)for(let gz=-3;gz<=3;gz++){
+   if(Math.random()<.25)continue;
+   const h=.5+Math.random()*3;
+   const geo=new THREE.BoxGeometry(.7,h,.7);
+   const wire=new THREE.LineSegments(new THREE.EdgesGeometry(geo),
+    new THREE.LineBasicMaterial({color:0xd4af5f,transparent:true,opacity:.75}));
+   wire.position.set(gx*1.1,h/2-1.5,gz*1.1);
+   wire.userData={ph:Math.random()*6};
+   city.add(wire)}
+  sc.add(city);let t=0;
+  (function anim(){requestAnimationFrame(anim);t+=.016;
+   city.rotation.y+=.0035;
+   city.children.forEach(b=>{b.material.opacity=.45+.35*Math.abs(Math.sin(t+b.userData.ph))});
+   ren.render(sc,cam)})()};
+ document.head.appendChild(s)})();
 </script>
 </body>
 </html>
